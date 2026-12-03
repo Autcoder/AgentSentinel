@@ -48,9 +48,7 @@ The model outputs:
 | `run_pipeline.py`      | End-to-end CLI runner for dependencies, dataset build, training, and serving                                                                           |
 | `agent_sentinel_v2.pt` | Pre-trained AgentSentinel v2 model weights                                                                                                             |
 | `dataset_v2.jsonl`     | Training dataset (16,259 rows across `shell`, `filesystem`, `postgres-mcp`, `slack`, `fetch`, `gmail`, `github`, `aws`, `discord`, `playwright`, etc.) |
-| `generate_data.py`     | Legacy v1 synthetic CLI dataset generator                                                                                                              |
 | `get_dataset.py`       | Quick inspection script for `tomngdev/shell-safety-v1.1`                                                                                               |
-| `sentinel.pt`          | Legacy v1 model weights                                                                                                                                |
 
 ## Quick Start
 
@@ -143,6 +141,12 @@ Available flags for `run_pipeline.py`:
 - `--skip-train`: Skip training if `agent_sentinel_v2.pt` already exists
 - `--serve`: Start the FastAPI server after training
 - `--port`: Port for the FastAPI server (default: `8765`)
+
+## Mentions
+
+Huge thanks to tomngdev for the tomngdev/shell-safety-v1.1 dataset.
+
+This model was specifically built for termai ([repo](https://github.com/Autcoder/termai.git)), but can be integrated into any local script or program. If you do, would be cool to hear what you do with it!
 
 ## License
 
