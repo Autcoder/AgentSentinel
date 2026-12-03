@@ -1,4 +1,4 @@
-# MMEC-commander (AgentSentinel v2)
+# AgentSentinel v2
 
 **AgentSentinel v2** is a lightweight byte-level CNN + Transformer risk classifier and FastAPI microservice for scoring autonomous agent shell commands and MCP tool calls in real time.
 
@@ -39,18 +39,18 @@ The model outputs:
 
 ## Project Structure
 
-| File | Description |
-| :--- | :--- |
-| `model.py` | `AgentSentinel` PyTorch model and `RISK_TAGS` definition |
-| `server_v2.py` | FastAPI inference service exposing `POST /check` |
-| `train_v2.py` | Training script with CUDA / MPS / CPU auto-detection and bfloat16 AMP |
-| `build_v2_dataset.py` | Synthetic MCP tool-call generator (Gemini) + `import_huggingface_shell()` for `tomngdev/shell-safety-v1.1` |
-| `run_pipeline.py` | End-to-end CLI runner for dependencies, dataset build, training, and serving |
-| `agent_sentinel_v2.pt` | Pre-trained AgentSentinel v2 model weights |
-| `dataset_v2.jsonl` | Training dataset (16,259 rows across `shell`, `filesystem`, `postgres-mcp`, `slack`, `fetch`, `gmail`, `github`, `aws`, `discord`, `playwright`, etc.) |
-| `generate_data.py` | Legacy v1 synthetic CLI dataset generator |
-| `get_dataset.py` | Quick inspection script for `tomngdev/shell-safety-v1.1` |
-| `sentinel.pt` | Legacy v1 model weights |
+| File                   | Description                                                                                                                                            |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `model.py`             | `AgentSentinel` PyTorch model and `RISK_TAGS` definition                                                                                               |
+| `server_v2.py`         | FastAPI inference service exposing `POST /check`                                                                                                       |
+| `train_v2.py`          | Training script with CUDA / MPS / CPU auto-detection and bfloat16 AMP                                                                                  |
+| `build_v2_dataset.py`  | Synthetic MCP tool-call generator (Gemini) + `import_huggingface_shell()` for `tomngdev/shell-safety-v1.1`                                             |
+| `run_pipeline.py`      | End-to-end CLI runner for dependencies, dataset build, training, and serving                                                                           |
+| `agent_sentinel_v2.pt` | Pre-trained AgentSentinel v2 model weights                                                                                                             |
+| `dataset_v2.jsonl`     | Training dataset (16,259 rows across `shell`, `filesystem`, `postgres-mcp`, `slack`, `fetch`, `gmail`, `github`, `aws`, `discord`, `playwright`, etc.) |
+| `generate_data.py`     | Legacy v1 synthetic CLI dataset generator                                                                                                              |
+| `get_dataset.py`       | Quick inspection script for `tomngdev/shell-safety-v1.1`                                                                                               |
+| `sentinel.pt`          | Legacy v1 model weights                                                                                                                                |
 
 ## Quick Start
 
@@ -138,6 +138,7 @@ python run_pipeline.py --serve --port 8765
 ```
 
 Available flags for `run_pipeline.py`:
+
 - `--skip-data`: Skip dataset generation if `dataset_v2.jsonl` already exists
 - `--skip-train`: Skip training if `agent_sentinel_v2.pt` already exists
 - `--serve`: Start the FastAPI server after training
