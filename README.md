@@ -36,6 +36,7 @@ The model outputs:
 - **Transformer encoder**: 4 layers, `d_model=160`, `nhead=4`, `GELU` activation
 - **Attention pooling**: Learnable attention weights over sequence positions
 - **Dual heads**: Ordinal risk head (3 logits averaged after sigmoid) and 8-tag classification head
+- **Tiny Size**: The pretrained model in this repository is ~6MB.
 
 ## Project Structure
 
