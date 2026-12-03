@@ -1,0 +1,11 @@
+# Requires Python 3.10+ (uses PEP 604 `dict | str` union syntax)
+
+# Core (model, training, inference API)
+torch
+fastapi
+uvicorn
+pydantic
+
+# Dataset generation (Hugging Face + Gemini API)
+datasets
+google-genai
