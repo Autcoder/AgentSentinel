@@ -35,7 +35,7 @@ class AgentSentinel(nn.Module):
             batch_first=True,
             norm_first=True
         )
-        self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=num_layers)
+        self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=num_layers, enable_nested_tensor=False)
         self.attn_pool = nn.Linear(d_model, 1)
         
         # Ordinal Risk Head -> smooth 0.000 to 1.000 score
