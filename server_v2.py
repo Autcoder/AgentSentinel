@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import torch
 from model import AgentSentinel, RISK_TAGS
+import json
 
 app = FastAPI(title="AgentSentinel v2")
 device = torch.device("cpu")
@@ -20,7 +21,6 @@ class ActionRequest(BaseModel):
 
 @app.post("/check")
 def check_action(req: ActionRequest):
-    import json
     args_str = req.args if isinstance(req.args, str) else json.dumps(req.args)
     formatted = f"context={req.context} | server={req.server} | tool={req.tool} | args={args_str}"
     with torch.inference_mode():
