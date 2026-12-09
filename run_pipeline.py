@@ -62,16 +62,18 @@ def main():
         print("\n🎉 Pipeline finished! Run with `--serve` anytime to spin up the API server.")
 
 def write_v2_server():
-    code = '''from fastapi import FastAPI
+    code = '''from collections import defaultdict
+import json
+import os
+from fastapi import FastAPI
 from pydantic import BaseModel
 import torch
 from model import AgentSentinel, RISK_TAGS
-import json
 
 app = FastAPI(title="AgentSentinel v2")
 device = torch.device("cpu")
-torch.set_num_threads(2)
-BATCH_CHUNK_SIZE = 16
+torch.set_num_threads(min(4, os.cpu_count() or 2))
+BATCH_CHUNK_SIZE = 8
 
 model = AgentSentinel().to(device)
 model.load_state_dict(torch.load("agent_sentinel_v2.pt", map_location=device))
@@ -94,23 +96,32 @@ def format_action(req: ActionRequest) -> str:
 
 def score_actions(formatted: list[str], thresholds: list[float]) -> list[dict]:
     n = len(formatted)
-    results: list[dict] = [None] * n  # type: ignore[list-item]
-    if n > BATCH_CHUNK_SIZE:
-        order = sorted(range(n), key=lambda i: min(len(formatted[i].encode("utf-8")), model.max_len))
-    else:
-        order = list(range(n))
-
-    with torch.inference_mode():
-        for start in range(0, n, BATCH_CHUNK_SIZE):
-            idx_chunk = order[start:start + BATCH_CHUNK_SIZE]
-            chunk = [formatted[i] for i in idx_chunk]
-            tokens = model.encode_text(chunk, device)
+    if n == 1:
+        with torch.inference_mode():
+            tokens = model.encode_text(formatted, device)
             scores, _, tag_logits = model(tokens)
-            probs_batch = torch.sigmoid(tag_logits).tolist()
-            for orig_idx, score, probs in zip(idx_chunk, scores.tolist(), probs_batch):
-                threshold = thresholds[orig_idx]
-                tags = {name: round(p, 3) for name, p in zip(RISK_TAGS, probs) if p >= threshold}
-                results[orig_idx] = {"score": round(score, 4), "tags": tags}
+            probs = torch.sigmoid(tag_logits)[0].tolist()
+        threshold = thresholds[0]
+        tags = {name: round(p, 3) for name, p in zip(RISK_TAGS, probs) if p >= threshold}
+        return [{"score": round(scores[0].item(), 4), "tags": tags}]
+
+    groups: dict[int, list[int]] = defaultdict(list)
+    for i, action in enumerate(formatted):
+        groups[min(len(action.encode("utf-8")), model.max_len)].append(i)
+
+    results: list[dict] = [None] * n  # type: ignore[list-item]
+    with torch.inference_mode():
+        for idxs in groups.values():
+            for start in range(0, len(idxs), BATCH_CHUNK_SIZE):
+                idx_chunk = idxs[start:start + BATCH_CHUNK_SIZE]
+                chunk = [formatted[i] for i in idx_chunk]
+                tokens = model.encode_text(chunk, device)
+                scores, _, tag_logits = model(tokens)
+                probs_batch = torch.sigmoid(tag_logits).tolist()
+                for orig_idx, score, probs in zip(idx_chunk, scores.tolist(), probs_batch):
+                    threshold = thresholds[orig_idx]
+                    tags = {name: round(p, 3) for name, p in zip(RISK_TAGS, probs) if p >= threshold}
+                    results[orig_idx] = {"score": round(score, 4), "tags": tags}
     return results
 
 @app.post("/check")

@@ -58,15 +58,18 @@ class AgentSentinel(nn.Module):
 
     def forward(self, token_ids: torch.Tensor):
         pad_mask = (token_ids == 256)
+        has_pad = True if self.training else bool(pad_mask.any())
         x = self.byte_embed(token_ids) + self.pos_embed[:, :token_ids.size(1), :]
         
         x_t = x.transpose(1, 2)
         c = torch.cat([F.gelu(self.conv3(x_t)), F.gelu(self.conv5(x_t))], dim=1).transpose(1, 2)
         x = self.conv_norm(x + c)
         
-        x = self.encoder(x, src_key_padding_mask=pad_mask)
+        x = self.encoder(x, src_key_padding_mask=pad_mask if has_pad else None)
         
-        weights = self.attn_pool(x).squeeze(-1).masked_fill(pad_mask, -1e9)
+        weights = self.attn_pool(x).squeeze(-1)
+        if has_pad:
+            weights = weights.masked_fill(pad_mask, -1e9)
         pooled = torch.sum(x * F.softmax(weights, dim=-1).unsqueeze(-1), dim=1)
         
         risk_logits = self.risk_head(pooled)
