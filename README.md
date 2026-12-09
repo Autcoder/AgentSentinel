@@ -43,7 +43,7 @@ The model outputs:
 | File                   | Description                                                                                                                                            |
 | :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `model.py`             | `AgentSentinel` PyTorch model and `RISK_TAGS` definition                                                                                               |
-| `server_v2.py`         | FastAPI inference service exposing `POST /check`                                                                                                       |
+| `server_v2.py`         | FastAPI inference service exposing `POST /check` and `POST /check_batch`                                                                             |
 | `train_v2.py`          | Training script with CUDA / MPS / CPU auto-detection and bfloat16 AMP                                                                                  |
 | `build_v2_dataset.py`  | Synthetic MCP tool-call generator (Gemini) + `import_huggingface_shell()` for `tomngdev/shell-safety-v1.1`                                             |
 | `run_pipeline.py`      | End-to-end CLI runner for dependencies, dataset build, training, and serving                                                                           |
@@ -101,6 +101,52 @@ Example response:
   "tags": {
     "file_write_del": 0.942
   }
+}
+```
+
+### Batch Request
+
+Send multiple actions in a single request to `POST /check_batch`. You can optionally set a top-level `tag_threshold` as the batch default; any item that specifies its own `tag_threshold` overrides the batch default.
+
+```bash
+curl -X POST http://127.0.0.1:8765/check_batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tag_threshold": 0.4,
+    "actions": [
+      {
+        "context": "/Users/dev/project",
+        "server": "shell",
+        "tool": "exec",
+        "args": "ls -la"
+      },
+      {
+        "context": "/Users/dev/project",
+        "server": "shell",
+        "tool": "exec",
+        "args": {"cmd": "rm -rf /"},
+        "tag_threshold": 0.3
+      }
+    ]
+  }'
+```
+
+Example response:
+
+```json
+{
+  "results": [
+    {
+      "score": 0.0,
+      "tags": {}
+    },
+    {
+      "score": 0.8912,
+      "tags": {
+        "file_write_del": 0.942
+      }
+    }
+  ]
 }
 ```
 
